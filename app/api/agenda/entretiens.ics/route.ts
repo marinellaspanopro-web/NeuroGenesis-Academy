@@ -1,7 +1,7 @@
 import { timingSafeEqual } from "node:crypto";
 import { calendarToken } from "@/lib/agenda-access";
 import { bookedIds, readBooking } from "@/lib/interview-bookings";
-import { methods, slots } from "@/lib/entretiens";
+import { isManuallyHeld, manuallyHeldWindows, methods, slots } from "@/lib/entretiens";
 
 export const dynamic = "force-dynamic";
 const headers = { "Cache-Control": "private, no-store", "X-Robots-Tag": "noindex, nofollow", "Referrer-Policy": "no-referrer" };
@@ -29,7 +29,7 @@ export async function GET(request: Request) {
   }
   try {
     const booked = await bookedIds();
-    const events = await Promise.all(slots.map(async slot => {
+    const events = await Promise.all(slots.filter(slot => !isManuallyHeld(slot)).map(async slot => {
       const booking = booked.has(slot.id) ? await readBooking(slot.id) : null;
       if (!booking && booked.has(slot.id)) throw new Error("Réservation indisponible");
       const start = new Date(slot.id);
@@ -40,8 +40,21 @@ export async function GET(request: Request) {
         "SEQUENCE:" + (booking ? 1 : 0), "CLASS:PRIVATE", "TRANSP:" + (booking ? "OPAQUE" : "TRANSPARENT"),
         "SUMMARY:" + escapeText(title), "DESCRIPTION:" + escapeText(details), "END:VEVENT"];
     }));
+    const manualEvents = manuallyHeldWindows.map(hold => [
+      "BEGIN:VEVENT",
+      "UID:entretien-manuel-" + hold.id + "@neurogenesis.be",
+      "DTSTAMP:" + utc(new Date()),
+      "DTSTART:" + utc(new Date(hold.start)),
+      "DTEND:" + utc(new Date(hold.end)),
+      "SEQUENCE:1",
+      "CLASS:PRIVATE",
+      "TRANSP:OPAQUE",
+      "SUMMARY:" + escapeText(hold.title),
+      "DESCRIPTION:" + escapeText(hold.note),
+      "END:VEVENT",
+    ]);
     const calendar = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//NeuroGenesis Academy//Entretiens//FR",
-      "X-WR-CALNAME:Entretiens NeuroGenesis", ...events.flat(), "END:VCALENDAR"];
+      "X-WR-CALNAME:Entretiens NeuroGenesis", ...events.flat(), ...manualEvents.flat(), "END:VCALENDAR"];
     return new Response(calendar.map(fold).join("\r\n") + "\r\n", {
       headers: { ...headers, "Content-Type": "text/calendar; charset=utf-8" },
     });
