@@ -34,10 +34,7 @@ export const slots = days.flatMap(([day, first, count]) =>
   })
 );
 
-/** Manually reserved window requested by Marie-Noëlle Baeke for 15 December.
- * Protects all overlapping 30-minute slots without inventing phone/contact details.
- * Time and call method remain to be confirmed directly with the prospect.
- */
+/** Manually held windows protect overlapping 30-minute slots. */
 export const manuallyHeldWindows = [
   {
     id: "marie-noelle-baeke-2026-12-15",
@@ -45,6 +42,13 @@ export const manuallyHeldWindows = [
     end: "2026-12-15T11:00:00.000Z",
     title: "Plage bloquée · Marie-Noëlle Baeke",
     note: "Demande du 9 décembre : mardi 15 entre 10 h et 12 h (heure belge). Horaire exact à confirmer.",
+  },
+  {
+    id: "indisponibilite-2026-12-22",
+    start: "2026-12-22T14:00:00.000Z",
+    end: "2026-12-22T23:00:00.000Z",
+    title: "Plage indisponible",
+    note: "Indisponibilité à partir de 15 h (heure belge).",
   },
 ] as const;
 
