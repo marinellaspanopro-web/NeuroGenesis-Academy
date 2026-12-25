@@ -16,6 +16,23 @@ const days = [
   ["2026-12-20", "10:00", 3], ["2026-12-20", "17:00", 3],
   ["2026-12-21", "10:00", 3], ["2026-12-21", "17:00", 3],
   ["2026-12-22", "10:00", 3], ["2026-12-22", "17:00", 3],
+  // Disponibilités validées le 25 décembre (heure belge).
+  ["2026-12-28", "18:00", 3],
+  ["2026-12-29", "10:00", 1],
+  ["2026-12-29", "19:00", 1],
+  ["2026-12-30", "13:00", 3],
+  ["2027-01-03", "10:00", 3],
+  ["2027-01-03", "16:00", 3],
+  ["2027-01-04", "10:00", 3],
+  ["2027-01-04", "16:00", 3],
+  ["2027-01-05", "10:00", 3],
+  ["2027-01-05", "16:00", 3],
+  ["2027-01-06", "10:00", 3],
+  ["2027-01-06", "16:00", 3],
+  ["2027-01-07", "10:00", 3],
+  ["2027-01-07", "16:00", 3],
+  ["2027-01-08", "10:00", 3],
+  ["2027-01-08", "16:00", 3],
 ] as const;
 
 const weekday = new Intl.DateTimeFormat("fr-BE", {
@@ -27,7 +44,7 @@ const clock = new Intl.DateTimeFormat("fr-BE", {
 
 export const slots = days.flatMap(([day, first, count]) =>
   Array.from({ length: count }, (_, index) => {
-    // These November and December dates are all on Brussels winter time.
+    // These dates are all on Brussels winter time (+01:00).
     const start = Date.parse(day + "T" + first + ":00+01:00") + index * 45 * 60_000;
     return { id: new Date(start).toISOString(), day: weekday.format(start),
       hours: clock.format(start) + " – " + clock.format(start + 30 * 60_000) };

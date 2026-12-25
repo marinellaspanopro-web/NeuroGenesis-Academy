@@ -63,7 +63,8 @@ export async function sendPending(slotId: string) {
   const row = await readBooking(slotId);
   const slot = slots.find(s => s.id === slotId);
   if (!slot || !row) throw new Error("Créneau inconnu.");
-  const when = slot.day + " 2026, " + slot.hours + " (heure belge)";
+  const year = new Intl.DateTimeFormat("fr-BE", { timeZone: "Europe/Brussels", year: "numeric" }).format(new Date(slotId));
+  const when = slot.day + " " + year + ", " + slot.hours + " (heure belge)";
   const method = methods[row.method];
   const details = [when, method, "Numéro à appeler : " + row.phone].join("\n");
   const receiptPrefix = "confirmations/" + Date.parse(slotId) + "/";
